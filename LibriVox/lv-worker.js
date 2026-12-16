@@ -1,7 +1,7 @@
 'use strict';
 // Only static LibriVox interface files belong in this cache.
 const prefix='bws-librivox-ui-';
-const cacheName=prefix+'639e02ce15dccc';
+const cacheName=prefix+'943c3419a29ca8';
 const root=new URL(self.registration.scope);
 const assets=['shelf.html','manifest.webmanifest','app-icons/public-domain-license.gif','app-icons/icon-192.png','app-icons/icon-512.png',
   'public_html/studio/player.js','public_html/studio/navigation.js','public_html/studio/theme.js','public_html/studio/library.css','public_html/studio/library.js','public_html/studio/app.js',

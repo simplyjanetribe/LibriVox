@@ -343,3 +343,10 @@ html{scroll-padding-bottom:calc(var(--player-space,0px) + env(safe-area-inset-bo
 #bookmarks .shelfrow{display:flex;flex-wrap:wrap;gap:8px}
 #bookmarks .shelfrow a{flex:1 1 170px;overflow-wrap:anywhere}
 @media(max-width:540px){.tag,.files summary,.rowplay,.quick,.book-tools .zip,.peek summary{min-height:40px}.rowplay,.quick{min-width:40px}}
+
+.lv-community{background:var(--tint,#e9f4f1);border-bottom:1px solid var(--line)}
+.lv-community .wrap{display:flex;align-items:center;justify-content:flex-end;gap:20px}
+.lv-community a{display:inline-flex;align-items:center;gap:6px;min-height:34px;font-size:13px;font-weight:600;color:var(--ink)}
+.lv-community a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
+.lv-community .icon{width:16px;height:16px}
+@media(max-width:650px){.lv-community .wrap{justify-content:center}.lv-community a{min-height:40px}}

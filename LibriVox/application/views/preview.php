@@ -38,7 +38,7 @@ $choices=['title'=>'Title','author'=>'Author','reader'=>'Narrator','genre'=>'Gen
 <link rel="manifest" href="/LibriVox/manifest.webmanifest">
 
 <?php require __DIR__.'/social-meta.php'; ?>
-<link rel="icon" href="<?= $asset ?>logo.svg"><link rel="stylesheet" href="<?= $asset ?>library.css?v=20">
+<link rel="icon" href="<?= $asset ?>logo.svg"><link rel="stylesheet" href="<?= $asset ?>library.css?v=21">
 <script defer src="/LibriVox/public_html/studio/app.js?v=20"></script>
 <script defer src="/LibriVox/public_html/studio/player.js?v=20"></script>
 <script defer src="/LibriVox/public_html/studio/library.js?v=20"></script>
@@ -57,7 +57,13 @@ $choices=['title'=>'Title','author'=>'Author','reader'=>'Narrator','genre'=>'Gen
 <symbol id="next" viewBox="0 0 24 24"><path fill="currentColor" d="M5 5v14l11-7z"/><path d="M19 5v14"/></symbol>
 <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></symbol>
 </defs></svg>
-<header><div class="wrap top"><a class="logo" href="/LibriVox/"><img src="<?= $asset ?>logo.svg" width="44" height="44" alt="">Libri<span>Vox</span></a>
+<header>
+<div class="lv-community"><div class="wrap" role="navigation" aria-label="LibriVox external links">
+<a href="https://forum.librivox.org/" target="_blank" rel="noopener noreferrer" aria-label="Forum (opens in a new tab)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z M8 9h8m-8 4h5"/></svg>Forum</a>
+<a href="https://twitter.com/librivox" target="_blank" rel="noopener noreferrer" aria-label="Twitter (opens in a new tab)">Twitter</a>
+<a href="https://librivox.org/pages/librivox-feeds/" target="_blank" rel="noopener noreferrer" aria-label="RSS feeds (opens in a new tab)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="1.3" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+</div></div>
+<div class="wrap top"><a class="logo" href="/LibriVox/"><img src="<?= $asset ?>logo.svg" width="44" height="44" alt="">Libri<span>Vox</span></a>
 <nav aria-label="Main"><a class="<?= $home?'active':'' ?>" href="/LibriVox/">Discover</a>
 <details><summary <?= $browse?'aria-current="page"':'' ?>>Browse <?= $icon('down') ?></summary><div class="drop"><?php foreach($choices as $key=>$label): ?><a href="?browse=<?= $key ?>"><?= $label ?></a><?php endforeach ?></div></details>
 <a <?= $shelf?'aria-current="page"':'' ?> href="?shelf=recent">New releases</a><a <?= $infoSlug?'aria-current="page"':'' ?> href="?info=pages">Community</a><a href="?blog=all" <?= $blog?'aria-current="page"':'' ?>>Blog</a></nav>
