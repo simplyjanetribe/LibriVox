@@ -1,0 +1,6 @@
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(?:application|system|development|tools|test-setup|\.github)(?:/|$) - [F,L,NC]
+RewriteRule ^public_html/(?:index\.php)?$ /LibriVox/ [R=302,L]
+</IfModule>

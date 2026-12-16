@@ -1,0 +1,66 @@
+[
+  [
+    {
+      "title": "\"Boy\" The Wandering Dog | LibriVox",
+      "ttfb": 124.80000007152557,
+      "load": 273.90000009536743,
+      "lcp": 288,
+      "cls": 0,
+      "bytes": 92182,
+      "req": 8,
+      "failed": 0
+    },
+    {
+      "title": "\"Boy\" The Wandering Dog | LibriVox",
+      "ttfb": 127.20000004768372,
+      "load": 275,
+      "lcp": 284,
+      "cls": 0,
+      "bytes": 92182,
+      "req": 8,
+      "failed": 0
+    },
+    {
+      "title": "\"Boy\" The Wandering Dog | LibriVox",
+      "ttfb": 121.29999995231628,
+      "load": 251.79999995231628,
+      "lcp": 268,
+      "cls": 0,
+      "bytes": 92182,
+      "req": 8,
+      "failed": 0
+    }
+  ],
+  [
+    {
+      "title": "\"Boy\" The Wandering Dog \u00b7 LibriVox",
+      "ttfb": 85.29999995231628,
+      "load": 416.2000000476837,
+      "lcp": 340,
+      "cls": 0.0009397675690827548,
+      "bytes": 86007,
+      "req": 11,
+      "failed": 0
+    },
+    {
+      "title": "\"Boy\" The Wandering Dog \u00b7 LibriVox",
+      "ttfb": 77.29999995231628,
+      "load": 328.1999999284744,
+      "lcp": 308,
+      "cls": 0.0009397675690827548,
+      "bytes": 86007,
+      "req": 11,
+      "failed": 0
+    },
+    {
+      "title": "\"Boy\" The Wandering Dog \u00b7 LibriVox",
+      "ttfb": 89.5,
+      "load": 289.5,
+      "lcp": 288,
+      "cls": 0.0009397675690827548,
+      "bytes": 86007,
+      "req": 11,
+      "failed": 0
+    }
+  ]
+]

@@ -1,0 +1,99 @@
+diff --git a/archive.php b/archive.php
+index 595c2d4..669d65a 100644
+--- a/archive.php
++++ b/archive.php
+@@ -1,6 +1,6 @@
+ <?php get_header(); ?>
+ 
+-   	<section class="main-content">	
++   	<section class="main-content lv-information">	
+    	
+ 			<div  class="primary-content">
+ 			 	<div class="content-headers">
+diff --git a/page.php b/page.php
+index b42c7f7..36dc418 100644
+--- a/page.php
++++ b/page.php
+@@ -1,25 +1,13 @@
+ <?php
+-
+-  /**
+-  *@desc A page. See single.php is for a blog post layout.
+-  */
+-
+-  get_header();
+-
+-
+-  ?>
+- 	 <section class="main-content">	
+-					
+-			<div  class="primary-content">		   
+-				<?php get_template_part('loop'); ?>			 
+-		     </div><!-- end .primary-content -->
+-		     
+-     
+-		   <div class="secondary-content">
+-		        <?php get_sidebar(); ?>
+-		   </div>
+-		   
+-     
+- 	 </section> <!-- end .main-content -->
+-
+-<?php  get_footer(); ?>
+\ No newline at end of file
++/** Shared layout for WordPress pages. */
++get_header();
++?>
++<main class="main-content lv-information">
++    <div class="primary-content">
++        <?php get_template_part('loop'); ?>
++    </div>
++    <aside class="secondary-content">
++        <?php get_sidebar(); ?>
++    </aside>
++</main>
++<?php get_footer(); ?>
+diff --git a/single.php b/single.php
+index af54879..e35d85a 100644
+--- a/single.php
++++ b/single.php
+@@ -1,6 +1,6 @@
+ <?php get_header(); ?>
+   
+-  <section class="main-content">	
++  <section class="main-content lv-information">	
+ 		
+ 
+ 			<div class="primary-content">
+diff --git a/style.css b/style.css
+index 4d1f32d..9c56898 100644
+--- a/style.css
++++ b/style.css
+@@ -1023,3 +1023,27 @@ img.avatar {
+   p, h2, h3 { orphans: 3; widows: 3; }
+   h2, h3{ page-break-after: avoid; }
+ }
++
++/* Shared information pages */
++.lv-information.lv-information{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,21vw,320px);gap:clamp(18px,2vw,32px);align-items:start;margin:28px auto 60px;width:100%;max-width:none;color:#243c43}
++.lv-information.lv-information :is(.primary-content,.secondary-content){float:none;width:auto;max-width:none;min-width:0;box-sizing:border-box;margin:0;background:white;border:1px solid #dce7e6;border-radius:20px;padding:clamp(20px,2vw,34px);box-shadow:0 8px 28px #11394209;overflow-wrap:anywhere}
++.lv-information .primary-content h1{font:700 clamp(32px,4vw,50px)/1.12 Georgia,serif;letter-spacing:-.03em;color:#153f46;margin:16px 0 28px;text-align:left}
++.lv-information .primary-content .post-content,.lv-information .post-content :is(p,li,td){font:normal 17px/1.75 system-ui,sans-serif;color:#31464b}
++.lv-information .post-content p{margin:0 0 1.2em}
++.lv-information .post-content :is(h2,h3,h4),.lv-information .secondary-content h2{font:700 23px/1.3 system-ui,sans-serif;color:#173e45;margin:1.5em 0 .65em}
++.lv-information .secondary-content h2{font-size:19px;margin-top:0}
++.lv-information .post-content :is(ol,ul){padding-left:1.5em;list-style:revert;margin:1em 0}
++.lv-information .post-content li{margin:.55em 0;list-style:inherit}
++.lv-information .post-content li::marker{color:#087776;font-weight:bold}
++.lv-information .post-content blockquote{background:#eff8f6;border-left:4px solid #10817a;padding:16px;margin:20px 0}
++.lv-information a{color:#066b69;text-decoration:underline;text-underline-offset:3px}
++.lv-information a:hover,.lv-information a:focus-visible{color:#a04223}
++.lv-information .post-content :is(table,pre){display:block;max-width:100%;overflow:auto}
++.lv-information img{max-width:100%;height:auto}
++.lv-information .secondary-content>a,.lv-information .lv-links a{display:block;padding:13px 0;border-top:1px solid #dce7e6;font:600 15px/1.45 system-ui,sans-serif;text-decoration:none}
++.lv-information .secondary-content a[aria-current]{color:#9d4527}
++.lv-information .lv-source{margin:32px 0 0;padding-top:20px;border-top:1px solid #dce7e6}
++@media(max-width:800px){.lv-information.lv-information{grid-template-columns:minmax(0,1fr);margin-top:16px;width:100%}}
++
++body.wp .main-content.lv-information{width:min(90%,1340px);max-width:none;padding-inline:0;box-sizing:border-box}
++body.wp .lv-information .primary-content .post-wrap{width:100%;max-width:none;box-sizing:border-box;margin:0;padding:0;background:transparent}

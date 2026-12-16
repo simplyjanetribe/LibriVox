@@ -1,0 +1,10 @@
+# Reader self-service for the official catalog
+
+This patch targets LibriVox/librivox-catalog at fd33a43. It is independent of the Plesk preview and of the separate base URL patch. Do not install the patch as a ZIP or expose a development database login on the internet.
+
+1. Apply reader-self-service.patch in a clean catalog checkout with git apply. Back up the database and test on an isolated installation. Confirm migration number 006 remains unused before merging.
+2. Run the existing CodeIgniter migration command from public_html with php index.php migrate migrate. Migration 006 adds reader_profiles, keyed by the original catalog user ID. This requires database migration privileges. For normal requests the application needs read, insert and delete access on that table because the model uses REPLACE. Keep the original authentication settings. PHP mbstring is required and GD is needed for image changes.
+3. With an active catalog account credited on a completed recording, open /my-reader-profile. Signed-out users are directed to the existing catalog login. A forum account alone is insufficient. The form handles introduction, biography, avatar and photo. Links appear on /reader/{id}. Images are resized JPEGs held in the new table. Text and images are public. Clearing the fields or removing the images updates only the signed-in profile.
+4. Verify the guest, two-reader and disabled-account cases on staging. No owner IDs are accepted from the edit form. Saving requires the session token. The private dashboard remains restricted. The database and profile data survive code updates as long as migration 006 and the feature are retained. Rolling the migration back drops the profile table, so export it first if needed.
+5. Run vendor/bin/phpunit -c application/tests in the project root. Use the upstream development environment for the full login flow. The Windows loopback preview intentionally restricts sign-in. The imported project_readers view may require its original database definer or SQL SECURITY INVOKER on a private development copy.
+

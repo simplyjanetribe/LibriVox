@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#153f46"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; media-src blob: https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://*.archive.org; img-src 'self' data: https://archive.org https://*.archive.org; base-uri 'none'; form-action 'self'">
+<meta property="og:title" content="My shelf · LibriVox">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Save audiobooks and listen to downloaded chapters on your device.">
+<meta property="og:url" content="https://bulkworksuite.com/LibriVox/shelf.html">
+<meta property="og:image" content="https://bulkworksuite.com/LibriVox/app-icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>My shelf · LibriVox</title>
+<script src="/LibriVox/public_html/studio/theme.js?v=2"></script>
+<link rel="manifest" href="/LibriVox/manifest.webmanifest"><link rel="apple-touch-icon" href="/LibriVox/app-icons/apple-touch.png">
+<link rel="stylesheet" href="/LibriVox/public_html/studio/library.css?v=20"><script defer src="/LibriVox/public_html/studio/app.js?v=20"></script>
+<script defer src="/LibriVox/public_html/studio/player.js?v=20"></script>
+<script defer src="/LibriVox/public_html/studio/library.js?v=20"></script>
+<script defer src="/LibriVox/public_html/studio/navigation.js?v=20"></script>
+</head>
+<body id="shelf">
+<header><div class="wrap top"><a class="logo" href="/LibriVox/"><img alt="" src="/LibriVox/public_html/studio/logo.svg" width="44" height="44">Libri<span>Vox</span></a>
+<div class="app-tools"><button id="colorMode" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></g></svg><span>Night</span></button><a class="library" href="/LibriVox/">Catalog</a></div></div></header>
+<main class="wrap"><h1>My shelf</h1>
+<p id="offline" hidden>You're offline. Play downloaded chapters here. Reconnect to browse the catalog.</p>
+<p class="note">Bookmarks, progress and downloads stay in this browser on this device. Clearing site data removes them.</p>
+<section class="shelfbox"><h2>Offline chapters</h2>
+
+<p id="usage" role="status"></p><div id="downloads"></div></section>
+<section class="shelfbox"><h2>Saved books &amp; listening history</h2>
+<div id="bookmarks"></div></section>
+<noscript>Enable JavaScript to access your saved recordings.</noscript>
+<footer class="lv-footer" id="footer">
+<div class="lv-license"><a href="/LibriVox/?info=public-domain"><img src="/LibriVox/app-icons/public-domain-license.gif" width="88" height="31" alt="Public domain"></a>
+<div><strong>LibriVox</strong> · Acoustical liberation of books in the public domain.
+<p>In the European Union or Switzerland? <a href="/LibriVox/?info=translation-german-pages">Read the regional notice</a>.</p></div></div>
+<div class="lv-links-bottom"><a href="/LibriVox/">Home</a><a href="/LibriVox/?info=about-librivox">About</a><a href="/LibriVox/?info=contact-librivox">Contact</a><a href="/LibriVox/?info=help">Help</a><a href="/LibriVox/?info=api-info">API documentation</a><span>Independent test catalog</span></div>
+</footer></main><section class="deck" aria-label="Audio player" hidden>
+<audio preload="none"></audio>
+<div class="playing"><a id="playingBook"></a><strong id="now" aria-live="polite"></strong><small id="position"></small></div>
+<div class="transport">
+<button type="button" id="previous" aria-label="Previous chapter">|◀</button>
+<button type="button" id="toggle" aria-label="Play">▶</button>
+<button type="button" id="nextTrack" aria-label="Next chapter">▶|</button>
+</div>
+<div class="timeline"><span id="elapsed">0:00</span><input id="seek" aria-label="Playback position" type="range" min="0" max="1" step="0.1" value="0"><span id="duration">–:––</span></div>
+<details class="sound"><summary aria-label="Volume and playback speed">⚙</summary><div>
+<label>Volume <input id="volume" type="range" min="0" max="1" step="0.01" value="1"></label>
+<label>Speed <select id="speed"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option></select></label>
+</div></details>
+<button type="button" id="dismiss" aria-label="Close player">×</button>
+</section>
+</body></html>
+

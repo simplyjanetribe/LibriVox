@@ -1,0 +1,387 @@
+diff --git a/application/config/migration.php b/application/config/migration.php
+index d9cadcc..16e2e65 100644
+--- a/application/config/migration.php
++++ b/application/config/migration.php
+@@ -2,5 +2,5 @@
+ 
+ $config['migration_enabled'] = TRUE;
+ $config['migration_type'] = 'sequential';
+-$config['migration_version'] = 5;
++$config['migration_version'] = 6;
+ $config['migration_path'] = APPPATH . 'migrations/';
+diff --git a/application/config/routes.php b/application/config/routes.php
+index 17f5051..3e7a1e5 100644
+--- a/application/config/routes.php
++++ b/application/config/routes.php
+@@ -119,6 +119,7 @@ $route['advanced_search']		= 'catalog/search/advanced_search';
+ $route['author/(:num)'] 		= "catalog/author/index/$1";
+ $route['author/get_results'] 	= "catalog/author/get_results";
+ 
++$route['my-reader-profile'] = 'reader_profile/index';
+ $route['reader/(:num)'] 		= "catalog/reader/index/$1";
+ $route['reader/get_results'] 	= "catalog/reader/get_results";
+ 
+diff --git a/application/controllers/Reader_profile.php b/application/controllers/Reader_profile.php
+new file mode 100644
+index 0000000..9200786
+--- /dev/null
++++ b/application/controllers/Reader_profile.php
+@@ -0,0 +1,93 @@
++<?php
++defined('BASEPATH') OR exit;
++
++class Reader_profile extends CI_Controller
++{
++    public function index()
++    {
++        $this->output->set_header('Cache-Control: private, no-store');
++        $post = $this->input->method() === 'post';
++        if (!$post && $this->input->method() !== 'get') {
++            show_error('Method not allowed.', 405);
++            return;
++        }
++        if (!$this->ion_auth->logged_in()) {
++            if ($post) {
++                show_error('Please sign in again before editing.', 403);
++                return;
++            }
++            $this->session->set_flashdata('referrer', site_url('my-reader-profile'));
++            redirect('auth/login');
++            return;
++        }
++        $this->load->model('reader_profile_model', 'profiles');
++        $owner = $this->profiles->current_reader();
++        if (!$owner) {
++            show_error('An active account with a published reading credit is required.', 403);
++            return;
++        }
++        $id = (int) $owner['id'];
++        $sessionKey = 'reader_profile_token_'.$id;
++        $token = $this->session->userdata($sessionKey);
++        $profile = $this->profiles->find($id);
++        $error = '';
++        if ($post) {
++            $submitted = $this->input->post('profile_token');
++            if ($this->input->post('reader_id') !== null || $this->input->post('user_id') !== null
++                || !is_string($token) || $token === '' || !is_string($submitted) || !hash_equals($token, $submitted)) {
++                show_error('Reopen your reader profile before saving.', 403);
++                return;
++            }
++            try {
++                foreach (['intro' => 180, 'about' => 2000] as $key => $limit) {
++                    $text = $this->input->post($key);
++                    if (!is_string($text) || !mb_check_encoding($text, 'UTF-8') || mb_strlen($text, 'UTF-8') > $limit) {
++                        throw new InvalidArgumentException('Check the introduction and biography lengths.');
++                    }
++                    $profile[$key] = trim($text);
++                }
++                foreach (['avatar' => 220, 'photo' => 660] as $key => $size) {
++                    if ($this->input->post('remove_'.$key)) $profile[$key] = '';
++                    if (isset($_FILES[$key]) && $_FILES[$key]['error'] !== UPLOAD_ERR_NO_FILE) {
++                        $profile[$key] = $this->jpeg($_FILES[$key], $size);
++                    }
++                }
++                if (!$this->profiles->save_current($profile)) {
++                    show_error('The profile could not be saved.', 500);
++                    return;
++                }
++                $this->session->unset_userdata($sessionKey);
++                redirect('reader/'.$id, 'location', 303);
++                return;
++            } catch (InvalidArgumentException $e) {
++                $error = $e->getMessage();
++                $this->output->set_status_header(422);
++            }
++        }
++        if (!$token) {
++            $token = bin2hex(random_bytes(32));
++            $this->session->set_userdata($sessionKey, $token);
++        }
++        $this->load->view('catalog/reader_profile_edit', compact('profile','owner','token','error'));
++    }
++
++    private function jpeg($file, $size)
++    {
++        $invalid = new InvalidArgumentException('Choose a JPEG or PNG up to 2 MB and 8 megapixels.');
++        if (!extension_loaded('gd') || $file['error'] !== UPLOAD_ERR_OK || $file['size'] > 2097152
++            || !is_uploaded_file($file['tmp_name'])) throw $invalid;
++        $info = @getimagesize($file['tmp_name']);
++        if (!$info || !in_array($info[2], [IMAGETYPE_JPEG,IMAGETYPE_PNG], true)
++            || $info[0]*$info[1] > 8000000 || max($info[0],$info[1]) > 6000) throw $invalid;
++        $src = @imagecreatefromstring(file_get_contents($file['tmp_name']));
++        if (!$src) throw $invalid;
++        $scale = min(1, $size / max($info[0], $info[1]));
++        $img = imagescale($src, max(1,(int)($scale*$info[0])), max(1,(int)($scale*$info[1])));
++        if (!$img) throw $invalid;
++        ob_start();
++        $ok = imagejpeg($img, null, 86);
++        $bytes = ob_get_clean();
++        if (!$ok || !$bytes) throw $invalid;
++        return base64_encode($bytes);
++    }
++}
+diff --git a/application/controllers/catalog/Reader.php b/application/controllers/catalog/Reader.php
+index c6831c9..6946112 100644
+--- a/application/controllers/catalog/Reader.php
++++ b/application/controllers/catalog/Reader.php
+@@ -18,7 +18,16 @@ class Reader extends Catalog_controller
+ 		$this->load->model('user_model');
+ 		$this->data['reader'] = $this->user_model->as_array()->get($reader_id);
+ 
+-		//var_dump($this->data['reader']);
++		if (!$this->data['reader']) {
++			show_404();
++			return;
++		}
++		$this->load->model('reader_profile_model', 'profiles');
++		$this->data['profile'] = $this->profiles->find($reader_id);
++		$this->data['signed_in'] = $this->ion_auth->logged_in();
++		$this->data['is_owner'] = $this->data['signed_in']
++			&& (int)$this->ion_auth->get_user_id() === (int)$reader_id
++			&& $this->profiles->current_reader() !== null;
+ 		//echo $this->db->last_query();
+ 
+ 		$this->data['search_category'] = 'reader';
+diff --git a/application/migrations/006_reader_profiles.php b/application/migrations/006_reader_profiles.php
+new file mode 100644
+index 0000000..3cf6167
+--- /dev/null
++++ b/application/migrations/006_reader_profiles.php
+@@ -0,0 +1,23 @@
++<?php
++defined('BASEPATH') OR exit;
++
++class Migration_Reader_profiles extends CI_Migration
++{
++    public function up()
++    {
++        $this->dbforge->add_field([
++            'reader_id' => ['type' => 'MEDIUMINT', 'unsigned' => true],
++            'intro' => ['type' => 'VARCHAR', 'constraint' => 180],
++            'about' => ['type' => 'TEXT'],
++            'avatar' => ['type' => 'MEDIUMTEXT'],
++            'photo' => ['type' => 'MEDIUMTEXT'],
++        ]);
++        $this->dbforge->add_key('reader_id', true);
++        $this->dbforge->create_table('reader_profiles');
++    }
++
++    public function down()
++    {
++        $this->dbforge->drop_table('reader_profiles');
++    }
++}
+diff --git a/application/models/Reader_profile_model.php b/application/models/Reader_profile_model.php
+new file mode 100644
+index 0000000..f403059
+--- /dev/null
++++ b/application/models/Reader_profile_model.php
+@@ -0,0 +1,38 @@
++<?php
++defined('BASEPATH') OR exit;
++
++class Reader_profile_model extends CI_Model
++{
++    public function current_reader()
++    {
++        if (!$this->ion_auth->logged_in()) return null;
++        $id = (int) $this->ion_auth->get_user_id();
++        if ($id <= 0) return null;
++
++        // The public recording credit uses users.id, not the forum username.
++        return $this->db->select('u.id, u.display_name')
++            ->from('users u')
++            ->join('section_readers sr', 'sr.reader_id = u.id')
++            ->join('sections s', 's.id = sr.section_id')
++            ->join('projects p', 'p.id = s.project_id')
++            ->where('u.id', $id)
++            ->where('u.active', 1)
++            ->where('p.status', 'complete')
++            ->limit(1)->get()->row_array();
++    }
++
++    public function find($id)
++    {
++        return $this->db->get_where('reader_profiles', ['reader_id' => (int) $id])->row_array()
++            ?: ['intro' => '', 'about' => '', 'avatar' => '', 'photo' => ''];
++    }
++
++    public function save_current($profile)
++    {
++        $owner = $this->current_reader();
++        if (!$owner) return false;
++        $values = array_intersect_key($profile, array_flip(['intro', 'about', 'avatar', 'photo']));
++        $values['reader_id'] = (int) $owner['id'];
++        return $this->db->replace('reader_profiles', $values);
++    }
++}
+diff --git a/application/tests/controllers/Reader_profile_test.php b/application/tests/controllers/Reader_profile_test.php
+new file mode 100644
+index 0000000..1543d7b
+--- /dev/null
++++ b/application/tests/controllers/Reader_profile_test.php
+@@ -0,0 +1,80 @@
++<?php
++
++class Reader_profile_test extends TestCase
++{
++    private function signInAsReader()
++    {
++        $this->request->setCallable(function ($ci) {
++            $reader = $ci->db->select('u.id,u.username')->from('users u')
++                ->join('section_readers sr', 'sr.reader_id = u.id')
++                ->join('sections s', 's.id = sr.section_id')
++                ->join('projects p', 's.project_id = p.id')
++                ->where('u.active', 1)->where('p.status', 'complete')
++                ->limit(1)->get()->row_array();
++            $this->assertNotEmpty($reader);
++            $ci->session->set_userdata([
++                'identity' => $reader['username'],
++                'user_id' => $reader['id'],
++                'ion_auth_session_hash' => $ci->config->item('session_hash', 'ion_auth'),
++                'reader_profile_token_'.$reader['id'] => 'test-token',
++            ]);
++        });
++    }
++
++    public function test_anonymous_post_is_rejected()
++    {
++        $this->request->setCallable(function ($ci) {
++            $ci->session->unset_userdata(['user_id', 'identity', 'ion_auth_session_hash']);
++        });
++        $this->request('POST', 'my-reader-profile', ['intro'=>'Guest']);
++        $this->assertResponseCode(403);
++    }
++
++    public function test_reader_can_open_editor_without_private_dashboard_access()
++    {
++        $this->signInAsReader();
++        $html = $this->request('GET', 'my-reader-profile');
++        $this->assertResponseCode(200);
++        $this->assertStringContainsString('name="profile_token"', $html);
++        $this->assertStringContainsString('name="about"', $html);
++        $this->assertStringNotContainsString('name="reader_id"', $html);
++    }
++
++    public function test_session_without_an_active_reader_cannot_edit()
++    {
++        $this->request->setCallable(function ($ci) {
++            $ci->session->set_userdata([
++                'identity' => 'no-such-reader',
++                'user_id' => 20000000,
++                'ion_auth_session_hash' => $ci->config->item('session_hash', 'ion_auth'),
++            ]);
++        });
++        $this->request('POST', 'my-reader-profile', ['intro'=>'No credit']);
++        $this->assertResponseCode(403);
++    }
++
++    public function test_invalid_token_is_rejected()
++    {
++        $this->signInAsReader();
++        $this->request('POST','my-reader-profile',['profile_token'=>'invalid']);
++        $this->assertResponseCode(403);
++    }
++
++    public function test_cannot_supply_another_reader_id()
++    {
++        $this->signInAsReader();
++        $this->request('POST','my-reader-profile',[
++            'profile_token'=>'test-token', 'reader_id'=>9999999, 'intro'=>'test', 'about'=>'test'
++        ]);
++        $this->assertResponseCode(403);
++    }
++
++    public function test_oversized_intro_is_rejected()
++    {
++        $this->signInAsReader();
++        $this->request('POST','my-reader-profile',[
++            'profile_token'=>'test-token', 'intro'=>str_repeat('x',181), 'about'=>''
++        ]);
++        $this->assertResponseCode(422);
++    }
++}
+diff --git a/application/views/catalog/partials/reader_profile.php b/application/views/catalog/partials/reader_profile.php
+new file mode 100644
+index 0000000..f169905
+--- /dev/null
++++ b/application/views/catalog/partials/reader_profile.php
+@@ -0,0 +1,15 @@
++<?php defined('BASEPATH') OR exit; ?>
++<div class="reader-bio">
++<?php if ($profile['avatar']): ?>
++<img width="90" height="90" style="border-radius:50%;object-fit:cover" alt="" src="data:image/jpeg;base64,<?= html_escape($profile['avatar']) ?>">
++<?php endif ?>
++<?php if ($profile['intro']): ?><p><strong><?= html_escape($profile['intro']) ?></strong></p><?php endif ?>
++<?php if ($profile['about'] || $profile['photo']): ?><h2>About the narrator</h2><?php endif ?>
++<?php if ($profile['photo']): ?>
++<img style="max-width:100%;height:auto" width="300" alt="<?= html_escape($reader['display_name']) ?>" src="data:image/jpeg;base64,<?= html_escape($profile['photo']) ?>">
++<?php endif ?>
++<?php if ($profile['about']): ?><p><?= nl2br(html_escape($profile['about'])) ?></p><?php endif ?>
++<p><a href="<?= html_escape(base_url('pages/thank-a-reader/')) ?>">Thank the narrator</a>
++<?php if ($is_owner): ?> · <a href="<?= html_escape(site_url('my-reader-profile')) ?>">Edit my profile</a>
++<?php elseif (!$signed_in): ?> · <a href="<?= html_escape(site_url('my-reader-profile')) ?>">Sign in to edit your own profile</a><?php endif ?></p>
++</div>
+diff --git a/application/views/catalog/reader.php b/application/views/catalog/reader.php
+index e8b49ce..8d8e46e 100644
+--- a/application/views/catalog/reader.php
++++ b/application/views/catalog/reader.php
+@@ -10,11 +10,12 @@
+ 	<div class="page author-page">
+ 		<div class="page-header-wrap js-header_section">
+ 			<div class="content-wrap clearfix">
+-				<h1><?= $reader['display_name'] ?></h1>
++				<h1><?= html_escape($reader['display_name']) ?></h1>
++				<?php require __DIR__.'/partials/reader_profile.php'; ?>
+ 				
+ 				<div class="page-header-half">
+-					<p><span>Catalog name:</span> <?= $reader['display_name'] ?> </p>
+-					<p><span>Forum name:</span> <?= $reader['username'] ?></p>
++					<p><span>Catalog name:</span> <?= html_escape($reader['display_name']) ?> </p>
++					<p><span>Forum name:</span> <?= html_escape($reader['username']) ?></p>
+ 					<p><a href="<?= base_url('sections/readers/'.$reader['id']) ?>">Reader section details</a></p>					
+ 				</div>
+ 				
+diff --git a/application/views/catalog/reader_profile_edit.php b/application/views/catalog/reader_profile_edit.php
+new file mode 100644
+index 0000000..9b21783
+--- /dev/null
++++ b/application/views/catalog/reader_profile_edit.php
+@@ -0,0 +1,24 @@
++<?php defined('BASEPATH') OR exit; ?>
++<!doctype html>
++<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
++<title>My reader profile | LibriVox</title>
++<link rel="stylesheet" href="<?= html_escape(base_url('css/reader-profile.css')) ?>"></head>
++<body class="profile-editor"><main>
++<a href="<?= html_escape(site_url('reader/'.(int)$owner['id'])) ?>">← Back to my recordings</a>
++<h1>My reader profile</h1>
++<p>These details will appear publicly alongside your recordings as <strong><?= html_escape($owner['display_name']) ?></strong>.</p>
++<?php if ($error): ?><p role="alert"><?= html_escape($error) ?></p><?php endif ?>
++<?= form_open_multipart('my-reader-profile') ?>
++<input type="hidden" name="profile_token" value="<?= html_escape($token) ?>">
++<label>Introduction<input type="text" maxlength="180" name="intro" value="<?= html_escape($profile['intro']) ?>"></label>
++<label>About me<textarea rows="6" maxlength="2000" name="about"><?= html_escape($profile['about']) ?></textarea></label>
++<p>Optional images must be JPEG or PNG, up to 2 MB and 8 megapixels each. Only share images you have permission to publish.</p>
++<?php foreach (['avatar'=>'Avatar','photo'=>'Profile photo'] as $key=>$label): ?>
++<label><?= $label ?><input type="file" name="<?= $key ?>" accept="image/jpeg,image/png"></label>
++<?php if ($profile[$key]): ?>
++<img width="92" src="data:image/jpeg;base64,<?= html_escape($profile[$key]) ?>" alt="Current <?= $label ?>">
++<label><input type="checkbox" name="remove_<?= $key ?>" value="1"> Remove <?= $label ?></label>
++<?php endif; endforeach ?>
++<button type="submit">Save public profile</button>
++<?= form_close() ?>
++</main></body></html>
+diff --git a/public_html/css/reader-profile.css b/public_html/css/reader-profile.css
+new file mode 100644
+index 0000000..7cd80f5
+--- /dev/null
++++ b/public_html/css/reader-profile.css
+@@ -0,0 +1,7 @@
++body.profile-editor{margin:0;background:#f6f8f5;color:#193e44;font:1rem/1.5 system-ui,sans-serif}
++.profile-editor main{max-width:640px;padding:clamp(18px,5vw,48px);margin:4vh auto;background:white;border:1px solid #dbe5de;border-radius:20px}
++.profile-editor a{color:#286978}
++.profile-editor label{display:block;margin:18px 0;font-weight:600}
++.profile-editor input:not([type=checkbox]),.profile-editor textarea{display:block;width:100%;box-sizing:border-box;padding:12px;border:1px solid #8daaa9;border-radius:10px;font:inherit;font-weight:400;margin-top:6px}
++.profile-editor button{font:inherit;font-weight:600;color:white;background:#286978;padding:12px 22px;border:none;border-radius:12px;cursor:pointer}
++.profile-editor [role=alert]{color:#932326}

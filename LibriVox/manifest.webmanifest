@@ -1,0 +1,113 @@
+{
+  "name": "LibriVox · Audiobook Preview",
+  "short_name": "LibriVox",
+  "id": "/LibriVox/",
+  "scope": "/LibriVox/",
+  "start_url": "/LibriVox/?source=app",
+  "lang": "en",
+  "display": "standalone",
+  "theme_color": "#153f46",
+  "background_color": "#f9faf7",
+  "description": "An independent LibriVox test catalog. Find volunteer-read audiobooks, resume a chapter and save recordings on this device.",
+  "categories": [
+    "books",
+    "education",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "app-icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icons/maskable-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "My shelf",
+      "url": "/LibriVox/shelf.html",
+      "icons": [
+        {
+          "src": "app-icons/saved.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Search books",
+      "url": "/LibriVox/?find=1",
+      "icons": [
+        {
+          "src": "app-icons/search.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "New releases",
+      "url": "/LibriVox/?shelf=recent",
+      "icons": [
+        {
+          "src": "app-icons/recent.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Browse titles",
+      "url": "/LibriVox/?browse=title",
+      "icons": [
+        {
+          "src": "app-icons/catalog.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "app-screens/wide-home.jpg",
+      "type": "image/jpeg",
+      "sizes": "1440x1000",
+      "form_factor": "wide",
+      "label": "Discover free volunteer-read books"
+    },
+    {
+      "src": "app-screens/wide-book.jpg",
+      "type": "image/jpeg",
+      "sizes": "1440x1000",
+      "form_factor": "wide",
+      "label": "Browse chapters and play an audiobook"
+    },
+    {
+      "src": "app-screens/phone-home.jpg",
+      "type": "image/jpeg",
+      "sizes": "780x1688",
+      "form_factor": "narrow",
+      "label": "The catalog on a phone"
+    },
+    {
+      "src": "app-screens/phone-book.jpg",
+      "type": "image/jpeg",
+      "sizes": "780x1688",
+      "form_factor": "narrow",
+      "label": "Listen by chapter on a phone"
+    }
+  ]
+}

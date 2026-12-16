@@ -1,0 +1,153 @@
+diff --git a/application/helpers/links_helper.php b/application/helpers/links_helper.php
+index 73a33d7..e884f32 100644
+--- a/application/helpers/links_helper.php
++++ b/application/helpers/links_helper.php
+@@ -33,3 +33,14 @@ function itunes_subscribe_link()
+ 	//itpc://librivox.org/rss/6792
+ 
+ }
++
++// Projects store canonical URLs even when the catalog runs on another host.
++function catalog_book_url($url)
++{
++	if (preg_match('~^https?://(?:www[.])?librivox[.]org/([^/?#]+/?(?:[?#].*)?)$~iD', (string) $url, $matches))
++	{
++		return base_url($matches[1]);
++	}
++
++	return $url;
++}
+diff --git a/application/tests/helpers/Links_helper_test.php b/application/tests/helpers/Links_helper_test.php
+new file mode 100644
+index 0000000..1fb0609
+--- /dev/null
++++ b/application/tests/helpers/Links_helper_test.php
+@@ -0,0 +1,32 @@
++<?php
++
++class Links_helper_test extends TestCase
++{
++	public function setUp(): void
++	{
++		$this->resetInstance();
++		$this->CI->load->helper(array('url', 'links'));
++	}
++
++	public function test_catalog_book_url_uses_configured_base_url()
++	{
++		$this->CI->config->set_item('base_url', 'https://catalog.test/books/');
++		$this->assertSame('https://catalog.test/books/a-book/', catalog_book_url('https://librivox.org/a-book/'));
++		$this->assertSame('https://catalog.test/books/a-book', catalog_book_url('http://www.librivox.org/a-book'));
++		$this->assertSame('https://catalog.test/books/a-book/?v=1#top', catalog_book_url('https://librivox.org/a-book/?v=1#top'));
++	}
++
++	public function test_catalog_book_url_preserves_production_and_external_urls()
++	{
++		$this->CI->config->set_item('base_url', 'https://librivox.org/');
++		$url = 'https://librivox.org/a-book/';
++		$this->assertSame($url, catalog_book_url($url));
++
++		$this->CI->config->set_item('base_url', 'https://catalog.test/');
++		foreach (array('', 'https://archive.org/details/book', 'https://forum.librivox.org/viewtopic.php?t=1',
++			'https://librivox.org.example.com/book/', 'https://librivox.org/pages/help/') as $url)
++		{
++			$this->assertSame($url, catalog_book_url($url));
++		}
++	}
++}
+diff --git a/application/views/catalog/item_blades/title_blade.php b/application/views/catalog/item_blades/title_blade.php
+index a43034b..35150c8 100644
+--- a/application/views/catalog/item_blades/title_blade.php
++++ b/application/views/catalog/item_blades/title_blade.php
+@@ -12,7 +12,7 @@
+ 			else
+ 				$image = $item['coverart_thumbnail'];
+ 
+-			$url = $item['url_librivox'];
++			$url = catalog_book_url($item['url_librivox']);
+ 		}
+ 		else
+ 		{
+@@ -21,13 +21,13 @@
+ 		}
+ 	?>
+ 
+-	<a href="<?= $url ?>" class="book-cover"><img src="<?= $image ?>" alt="book-cover-65x65" width="65" height="65" /></a>
++	<a href="<?= html_escape($url) ?>" class="book-cover"><img src="<?= $image ?>" alt="book-cover-65x65" width="65" height="65" /></a>
+ 
+ 	<div class="result-data">
+ 		<?php if ( isset($item['source_table']) &&  $item['source_table'] == 'sections'): ?>
+-			<h3><?= $item['search_field']?> (in <a href="<?= $url ?>"> <?= create_full_title($item)?></a>)</h3>
++			<h3><?= $item['search_field']?> (in <a href="<?= html_escape($url) ?>"> <?= create_full_title($item)?></a>)</h3>
+ 		<?php else: ?>
+-			<h3><a href="<?= $url ?>"><?= create_full_title($item)?></a></h3>
++			<h3><a href="<?= html_escape($url) ?>"><?= create_full_title($item)?></a></h3>
+ 		<?php endif; ?>
+ 
+ 		<p class="book-author"> <?= $item['author_list'] ?> </p>
+diff --git a/application/views/catalog/partials/advanced_search.php b/application/views/catalog/partials/advanced_search.php
+index 526b775..12c2f34 100644
+--- a/application/views/catalog/partials/advanced_search.php
++++ b/application/views/catalog/partials/advanced_search.php
+@@ -1,7 +1,7 @@
+ 
+ 	<?php $display = (isset($advanced_search) and $advanced_search) ? 'display:block;' : 'display:none;'; ?>
+ 	
+-	<link type="text/css" rel="stylesheet" href="https://librivox.org/css/ui-lightness/jquery-ui-1.8.24.custom.css?v=1670239344" />
++	<link type="text/css" rel="stylesheet" href="<?= base_url() ?>css/ui-lightness/jquery-ui-1.8.24.custom.css?v=1670239344" />
+ 
+ 	<div class="advanced-search-inner" style="<?= $display ?>">
+ 		
+@@ -129,10 +129,10 @@
+ 	}
+ 	</script>
+ 
+-	<script type="text/javascript" src="https://librivox.org/js/libs/jquery-1.8.2.js?v=1710057521"></script>
+-	<script type="text/javascript" src="https://librivox.org/js/libs/jquery.validate.js?v=1710057521"></script>
+-	<script type="text/javascript" src="https://librivox.org/js/libs/jquery-ui-1.8.24.custom.min.js?v=1710057521"></script>
+-	<script type="text/javascript" src="https://librivox.org/js/common/autocomplete.js?v=1710057521"></script>
+-	<script type="text/javascript" src="https://librivox.org/js/common/jquery.tagsinput.min.js?v=1710057521"></script>
++	<script type="text/javascript" src="<?= base_url() ?>js/libs/jquery-1.8.2.js?v=1710057521"></script>
++	<script type="text/javascript" src="<?= base_url() ?>js/libs/jquery.validate.js?v=1710057521"></script>
++	<script type="text/javascript" src="<?= base_url() ?>js/libs/jquery-ui-1.8.24.custom.min.js?v=1710057521"></script>
++	<script type="text/javascript" src="<?= base_url() ?>js/common/autocomplete.js?v=1710057521"></script>
++	<script type="text/javascript" src="<?= base_url() ?>js/common/jquery.tagsinput.min.js?v=1710057521"></script>
+ 	
+ 	<!-- end .advanced-search-inner	-->
+diff --git a/application/views/catalog/partials/book_sidebar.php b/application/views/catalog/partials/book_sidebar.php
+index 901b522..2b6ffa9 100644
+--- a/application/views/catalog/partials/book_sidebar.php
++++ b/application/views/catalog/partials/book_sidebar.php
+@@ -24,10 +24,10 @@
+ 			<?php endif;?>
+ 
+ 			  <dt>Subscribe by iTunes</dt>
+-			  <dd><a href="itpc://librivox.org/rss/<?= $project->id ?>" class="book-download-btn">iTunes</a></dd>
++			  <dd><a href="<?= base_url('rss/' . $project->id, 'itpc') ?>" class="book-download-btn">iTunes</a></dd>
+ 
+ 			  <dt>RSS Feed</dt>
+-			  <dd><a href="https://librivox.org/rss/<?= $project->id ?>" class="book-download-btn">RSS</a></dd>
++			  <dd><a href="<?= base_url('rss/' . $project->id) ?>" class="book-download-btn">RSS</a></dd>
+ 
+ 			  <dt>Download torrent</dt>
+ 			  <dd><a href="<?= torrent_link($project->url_iarchive) ?>" class="book-download-btn">Torrent</a></dd> 					  
+diff --git a/application/views/catalog/partials/footer.php b/application/views/catalog/partials/footer.php
+index 89482b8..4bcef22 100644
+--- a/application/views/catalog/partials/footer.php
++++ b/application/views/catalog/partials/footer.php
+@@ -51,13 +51,11 @@
+ 
+ 	var q = <?= json_encode(isset($search_value) ? $search_value : '', JSON_HEX_TAG | JSON_HEX_QUOT) ?>;
+ 
+-	var spinner = '<div class="loading_img" style="margin-left:300px;margin-top:60px;"><img src="../../img/loading.gif"/></div>';
++	var spinner = '<div class="loading_img" style="margin-left:300px;margin-top:60px;"><img src="<?= base_url('img/loading.gif') ?>"/></div>';
+ 
+ 	$('.browse-header').hide();
+ 
+-	var pathArray = window.location.pathname.split('/');
+-
+-	var current_page = pathArray[1]; 
++	var current_page = <?= json_encode($this->uri->segment(1), JSON_HEX_TAG | JSON_HEX_QUOT) ?>;
+ 
+ 	if (q !== '')
+ 	{

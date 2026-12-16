@@ -1,0 +1,4 @@
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^[a-z0-9-]+/?$ index.php [END]
+</IfModule>
