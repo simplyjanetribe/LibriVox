@@ -36,7 +36,7 @@
   ],
   "shortcuts": [
     {
-      "name": "My shelf",
+      "name": "My Shelf",
       "url": "/LibriVox/shelf.html",
       "icons": [
         {
@@ -47,18 +47,7 @@
       ]
     },
     {
-      "name": "Search books",
-      "url": "/LibriVox/?find=1",
-      "icons": [
-        {
-          "src": "app-icons/search.png",
-          "sizes": "96x96",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "New releases",
+      "name": "New Releases",
       "url": "/LibriVox/?shelf=recent",
       "icons": [
         {
@@ -69,12 +58,23 @@
       ]
     },
     {
-      "name": "Browse titles",
-      "url": "/LibriVox/?browse=title",
+      "name": "Genres",
+      "url": "/LibriVox/?browse=genre",
       "icons": [
         {
           "src": "app-icons/catalog.png",
           "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Blog",
+      "url": "/LibriVox/?blog=all",
+      "icons": [
+        {
+          "src": "app-icons/icon-192.png",
+          "sizes": "192x192",
           "type": "image/png"
         }
       ]
