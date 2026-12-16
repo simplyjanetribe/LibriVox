@@ -1,0 +1,10 @@
+.env*
+*.sql*
+*.zip
+*.log
+*.bz2
+*.patch.bak
+LibriVox/application/cache/
+LibriVox/application/logs/
+LibriVox/application/config/narrator-profiles.php
+LibriVox/public_html/studio/portraits/
