@@ -80,7 +80,7 @@ class Preview extends CI_Controller
             };
             // Cache only fixed public catalog queries. No user searches, accounts or HTML.
             $publicRows = static function ($sql, $args=[]) use ($query) {
-                $path=APPPATH.'cache/lv-list-'.hash('sha256',$sql).'.json';
+                $path=APPPATH.'cache/lv-list-'.hash('sha256',serialize([$sql,$args])).'.json';
                 if (is_file($path) && filemtime($path)>time()-300) {
                     $rows=json_decode(@file_get_contents($path)?:'null',true);
                     if (is_array($rows)) return $rows;
@@ -98,7 +98,14 @@ class Preview extends CI_Controller
             $sql = "SELECT p.id, p.title, p.title_prefix, p.date_catalog, p.project_type, p.totaltime, p.num_sections,
                     p.coverart_thumbnail, p.url_iarchive, l.language, ($author) AS authors, ($genre) AS genres
                     FROM projects p LEFT JOIN languages l ON l.id=p.language_id WHERE p.status='complete'";
-            if ($id) {
+            if ($id && isset($_GET['playlist']) && !isset($_GET['suggest'])) {
+                // Only return audio for completed projects. Preserve the empty playlist and 404 cases.
+                $tracks = $query("SELECT s.id,s.title,s.section_number,s.mp3_128_url,s.mp3_64_url
+                    FROM projects p LEFT JOIN sections s ON s.project_id=p.id
+                    WHERE p.id=? AND p.status='complete' ORDER BY s.section_number,s.id",[$id]);
+                if (!$tracks) http_response_code(404);
+                elseif ($tracks[0]['id']===null) $tracks=[];
+            } elseif ($id) {
                 $books = $query(str_replace('SELECT p.id,', "SELECT p.coverart_jpg,p.description,p.zip_url,p.zip_size,p.url_text_source,p.url_project,
                     p.person_bc_id,p.person_mc_id,p.person_pl_id,
                     (SELECT display_name FROM users WHERE id=p.person_bc_id) AS bc,

@@ -16,3 +16,14 @@ For official accounts use the independent [reader self-service proposal](contrib
 ## Components and attribution
 
 CodeIgniter and original catalog files retain their existing notices and [license](LibriVox/LICENSE). The WordPress theme identifies itself as GPL v2 or later. Its separate patch and footer badge retain their source attribution in the README. The browser app uses native APIs and no runtime frontend framework. Optional local quality checks use Node, Playwright Core (Apache 2.0) and an installed Chrome browser under its own terms. Test dependencies are not required by visitors. Review distribution rights for cover artwork and screenshots before reuse.
+
+## Rebuilding the browser files
+
+The two catalog-min files are included. A server installation needs no Node.js. After editing the studio JavaScript or library.css, run these commands from the repository root.
+
+```sh
+npm install --no-save --package-lock=false esbuild@0.25.12
+node tools/build-assets.cjs
+```
+
+Deploy the generated files together. For a new asset release increment the asset version in the preview template, shelf.html and lv-worker.js and change the worker cache name. Keep the hash of the early color-mode script synchronized with the policies in index.php and shelf.html if you change that script.

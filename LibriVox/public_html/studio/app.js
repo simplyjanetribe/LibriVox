@@ -13,7 +13,7 @@ function notice(text){
 let installEvent;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
 window.addEventListener('appinstalled',()=>{installEvent=null;if($('#installApp'))$('#installApp').hidden=true;notice('App installed')});
-if('serviceWorker' in navigator && isSecureContext){
+if('serviceWorker' in navigator && isSecureContext) window.addEventListener('load',()=>{
  navigator.serviceWorker.register(root+'lv-worker.js',{scope:root,updateViaCache:'none'}).then(reg=>{
    let accepted=false;
    function offer(){
@@ -25,7 +25,7 @@ if('serviceWorker' in navigator && isSecureContext){
    reg.addEventListener('updatefound',()=>{const w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed')setTimeout(offer,300)})});
    offer();
  }).catch(()=>notice('Offline mode is unavailable. You can still listen online.'));
-}
+},{once:true});
 const valid=id=>/^\d+$/.test(id);
 function read(id){try{return JSON.parse(localStorage.getItem(prefix+id))||{}}catch{return {}}}
 function write(id,change){

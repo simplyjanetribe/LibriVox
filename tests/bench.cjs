@@ -5,7 +5,7 @@ const fs=require('fs');
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
 try{
  const samples=[[],[]];
- for(let i=0;i<4;i++)for(const j of i%2?[1,0]:[0,1]){
+ for(let i=0;i<8;i++)for(const j of i%2?[1,0]:[0,1]){
  const c=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block',colorScheme:'light'});
  const p=await c.newPage();let req=0,failed=0;
  await c.route('**/*',r=>{if(new URL(r.request().url()).hostname!=='127.0.0.1')return r.abort();req++;return r.continue()});
@@ -27,6 +27,6 @@ try{
  await c.close();
  }
  fs.writeFileSync('test-output/bench.json',JSON.stringify(samples));
- for(const set of samples)console.log(Object.fromEntries(['ttfb','load','lcp','cls','bytes','req','failed'].map(k=>[k,set.map(row=>row[k]).sort((a,b)=>a-b)[1]])));
+ for(const set of samples)console.log(Object.fromEntries(['ttfb','load','lcp','cls','bytes','req','failed'].map(k=>[k,set.map(row=>row[k]).sort((a,b)=>a-b)[3]])));
 }finally{await browser.close()}
 })();

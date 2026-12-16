@@ -2,7 +2,7 @@
 <div class="fresh">
 <section><div class="heading"><h2>Latest Audiobook Releases</h2><a href="?shelf=recent">View all <?= $icon('arrow') ?></a></div>
 <?php foreach($releases as $release): ?>
-<article class="release"><a href="?book=<?= (int)$release['id'] ?>"><img data-cover loading="lazy" width="62" height="62" alt="" src="<?= $e($cover($release)) ?>"><div><strong><?= $e($title($release)) ?></strong><small><?= $e($release['authors']?:'Various') ?> · <?= $e($release['language']) ?></small></div></a>
+<article class="release"><a href="?book=<?= (int)$release['id'] ?>"><img data-cover decoding="async" loading="lazy" width="62" height="62" alt="" src="<?= $e($cover($release)) ?>"><div><strong><?= $e($title($release)) ?></strong><small><?= $e($release['authors']?:'Various') ?> · <?= $e($release['language']) ?></small></div></a>
 <?php $item=$release;require __DIR__.'/book-tools.php'; ?>
 <button data-book="<?= (int)$release['id'] ?>" data-name="<?= $e($title($release)) ?>" aria-label="Play <?= $e($title($release)) ?>"><?= $icon('play') ?></button></article>
 <?php endforeach ?>
