@@ -25,14 +25,21 @@ function update(){
       const data=await res.json();
       if(req.signal.aborted)return;
       list.replaceChildren();
-      for(const [id,name,by,cover] of data){
+      for(const [id,name,by,cover,set] of data){
         const a=document.createElement('a'),image=new Image(),label=document.createElement('div'),author=document.createElement('small');
         a.href='?book='+id;
         a.id='match-'+id;
         a.setAttribute('role','option');
-        image.alt='';image.src=cover;image.dataset.cover='';
+        const picture=document.createElement('picture');
+        if(set){
+          const source=document.createElement('source');
+          source.type='image/webp';source.sizes='42px';source.srcset=set;
+          picture.append(source);
+        }
+        picture.append(image);
+        image.alt='';image.dataset.cover='';image.src=cover;
         label.textContent=name;author.textContent=by||'Various';
-        label.append(author);a.append(image,label);list.append(a);
+        label.append(author);a.append(picture,label);list.append(a);
       }
       if(!data.length){
         const p=document.createElement('p');
@@ -65,6 +72,9 @@ for(const type of ['click','focusin'])bind(document,type,e=>{
 });
 function fallback(el){
   if(el?.matches?.('img[data-cover]')){
+    const source=el.closest('picture')?.querySelector('source');
+    if(source && el.currentSrc.includes('/studio/covers/')){source.remove();return}
+    source?.remove();
     delete el.dataset.cover;
     el.src='/LibriVox/public_html/studio/book.svg';
   }

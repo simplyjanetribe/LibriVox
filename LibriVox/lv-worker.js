@@ -1,7 +1,7 @@
 'use strict';
 // Only static LibriVox interface files belong in this cache.
 const prefix='bws-librivox-ui-';
-const cacheName=prefix+'119af9f433c036';
+const cacheName=prefix+'78baf80b99af1c';
 const root=new URL(self.registration.scope);
 const assets=['shelf.html','manifest.webmanifest','app-icons/public-domain-license.gif','app-icons/icon-192.png','app-icons/icon-512.png',
   'public_html/studio/catalog-min.css','public_html/studio/catalog-min.js',
@@ -27,7 +27,7 @@ self.addEventListener('fetch',e=>{
  const canonical=url.origin+url.pathname;
  if(url.pathname.endsWith('.js')||url.pathname.endsWith('.css')){
    const version=url.searchParams.get('v');
-   if(version && version!=='22')return;
+   if(version && version!=='23')return;
  }
  if(req.mode==='navigate'||(url.pathname===root.pathname+'shelf.html'&&req.headers.get('X-LV-View'))){
    if(![root.pathname,root.pathname+'index.php',root.pathname+'shelf.html'].includes(url.pathname))return;

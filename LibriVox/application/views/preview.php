@@ -1,5 +1,6 @@
 <?php
 defined('BASEPATH') OR exit;
+require_once APPPATH.'helpers/cover_helper.php';
 $e = static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
 $title = static fn($b)=>trim($b['title_prefix'].' '.$b['title']);
 $media = static function($s){
@@ -8,13 +9,13 @@ $media = static function($s){
 };
 $asset='/LibriVox/public_html/studio/';
 $cover=static function($b)use($media,$asset){
-    return in_array((int)$b['id'],[56,133,200,253,271,314,332,449],true)?$asset.$b['id'].'.svg':($media($b['coverart_thumbnail'])?:$asset.'book.svg');
+    return in_array((int)$b['id'],[56,133,200,253,271,314,332,449],true)?$asset.$b['id'].'.svg':($media($b['coverart_thumbnail']??'')?:$media($b['coverart_jpg']??'')?:$asset.'book.svg');
 };
 $icon=static fn($i)=>'<svg aria-hidden="true" class="icon"><use href="#'.$i.'"/></svg>';
 $pager=static fn($p)=>'?'.$e(http_build_query(['status'=>$inProgress?'progress':null,'entry'=>$entry,'q'=>$q,'browse'=>$browse,'page'=>$p,'shelf'=>$shelf,'reader'=>$reader]));
 if(isset($_GET['suggest'])){
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(array_map(static fn($b)=>[(int)$b['id'],$title($b),$b['authors'],$cover($b)],array_slice($books,0,6)),JSON_INVALID_UTF8_SUBSTITUTE);
+    echo json_encode(array_map(static fn($b)=>[(int)$b['id'],$title($b),$b['authors'],$cover($b),lvCoverSet($b)],array_slice($books,0,6)),JSON_INVALID_UTF8_SUBSTITUTE);
     return;
 }
 if(isset($_GET['playlist']) && $id){
@@ -35,8 +36,8 @@ $choices=['title'=>'Title','author'=>'Author','reader'=>'Narrator','genre'=>'Gen
 <link rel="apple-touch-icon" href="/LibriVox/app-icons/apple-touch.png">
 <?php if($home): ?><link rel="preload" as="image" href="<?= $asset ?>london.svg"><?php endif ?>
 <script>try{let m=localStorage.getItem('lv-color-mode');document.documentElement.dataset.mode=m==='night'||(m!=='day'&&matchMedia('(prefers-color-scheme: dark)').matches)?'night':'day'}catch{}</script>
-<link rel="stylesheet" href="/LibriVox/public_html/studio/catalog-min.css?v=22">
-<script defer src="/LibriVox/public_html/studio/catalog-min.js?v=22"></script>
+<link rel="stylesheet" href="/LibriVox/public_html/studio/catalog-min.css?v=23">
+<script defer src="/LibriVox/public_html/studio/catalog-min.js?v=23"></script>
 <link rel="manifest" href="/LibriVox/manifest.webmanifest">
 
 <?php require __DIR__.'/social-meta.php'; ?>
@@ -88,13 +89,13 @@ $choices=['title'=>'Title','author'=>'Author','reader'=>'Narrator','genre'=>'Gen
 <p>LibriVox audiobooks are free for everyone. Listen online or download recordings to enjoy on your computer, phone, tablet or other compatible device.</p>
 <a class="primary" href="?browse=title">Catalog <?= $icon('arrow') ?></a></section>
 </div>
-<?php if($featured): ?><div class="spot"><a href="?book=314"><img decoding="async" fetchpriority="high" src="<?= $e($cover($featured)) ?>" alt=""><span><small>Featured audiobook</small><strong><?= $e($title($featured)) ?></strong></span></a>
+<?php if($featured): ?><div class="spot"><a href="?book=314"><picture><?= lvCoverSource($featured,'48px') ?><img data-cover decoding="async" fetchpriority="high" src="<?= $e($cover($featured)) ?>" alt=""></picture><span><small>Featured audiobook</small><strong><?= $e($title($featured)) ?></strong></span></a>
 <?php $item=$featured;require __DIR__.'/book-tools.php'; ?>
 <button class="primary" data-book="314" data-name="<?= $e($title($featured)) ?>"><?= $icon('play') ?> Listen now</button></div><?php endif ?>
 <?php endif ?>
 
 <?php if($blog!==''): require __DIR__.'/blog.php'; elseif($infoSlug==='api-info'): require __DIR__.'/api-info.php'; elseif($infoSlug!==''): require __DIR__.'/site-page.php'; elseif($id && $books): $b=$books[0]; ?>
-<article class="detail" data-current-book="<?= (int)$id ?>"><img width="300" height="300" fetchpriority="high" src="<?= $e($cover($b)) ?>" data-cover alt="">
+<article class="detail" data-current-book="<?= (int)$id ?>"><picture><?= lvCoverSource($b,'(max-width:720px) 135px, 184px') ?><img width="300" height="300" fetchpriority="high" src="<?= $e($cover($b)) ?>" data-cover alt=""></picture>
 <div><div class="eyebrow"><?= $e($b['language']) ?> · <?= $e($b['totaltime']) ?></div><h1><?= $e($title($b)) ?></h1>
 <p class="by"><?php foreach(explode(', ',$b['authors']?:'Various') as $author): ?><a href="?browse=author&amp;q=<?= rawurlencode($author) ?>"><?= $e($author) ?></a> <?php endforeach ?></p>
 <?php require __DIR__.'/book-description.php'; ?>
@@ -117,7 +118,7 @@ $choices=['title'=>'Title','author'=>'Author','reader'=>'Narrator','genre'=>'Gen
 <?php endif ?>
 <?php if(!$inProgress): ?><div class="grid">
 <?php foreach($books as $b): ?>
-<article class="card"><a href="?book=<?= (int)$b['id'] ?>"><div class="art"><img data-cover decoding="async" loading="<?= !$home && $b === $books[0] ? 'eager' : 'lazy' ?>" src="<?= $e($cover($b)) ?>" alt=""></div><h3><?= $e($title($b)) ?></h3><p><?= $e($b['authors']?:'Various') ?></p><?php if ($browse==='reader' && !$q): ?><p><?= $e($b['narrator']) ?></p><?php endif ?><small><?= $icon('clock') ?> <?= $e($b['totaltime']) ?> · <?= $e($b['language']) ?></small></a>
+<article class="card"><a href="?book=<?= (int)$b['id'] ?>"><div class="art"><picture><?= lvCoverSource($b,'(max-width:650px) 44vw, (max-width:1000px) 22vw, 200px') ?><img data-cover decoding="async" loading="<?= !$home && $b === $books[0] ? 'eager' : 'lazy' ?>" src="<?= $e($cover($b)) ?>" alt=""></picture></div><h3><?= $e($title($b)) ?></h3><p><?= $e($b['authors']?:'Various') ?></p><?php if ($browse==='reader' && !$q): ?><p><?= $e($b['narrator']) ?></p><?php endif ?><small><?= $icon('clock') ?> <?= $e($b['totaltime']) ?> · <?= $e($b['language']) ?></small></a>
 <?php $item=$b;require __DIR__.'/book-tools.php'; ?>
 <button class="quick" data-book="<?= (int)$b['id'] ?>" data-name="<?= $e($title($b)) ?>" aria-label="Listen to <?= $e($title($b)) ?>"><?= $icon('play') ?></button></article>
 <?php endforeach ?></div>

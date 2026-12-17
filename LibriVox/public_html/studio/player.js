@@ -94,7 +94,8 @@
    if(!/^\d+$/.test(key))return;
    if(key===id&&current()&&!current().blob)return flip();
    const pending=request=new AbortController();
-   const img=btn.closest('article,.spot')?.querySelector('img')?.src;
+   const cover=btn.closest('article,.spot')?.querySelector('img');
+   const img=cover?.currentSrc||cover?.src;
    try{
      let tracks=playlists.get(key);
      if(!tracks){
@@ -116,7 +117,7 @@
    if(key===id&&current()&&+btn.dataset.number===number())return flip();
    const tracks=Array.from(document.querySelectorAll('.rowplay:not(:disabled)'),b=>({...b.dataset}));
    rememberList(key,tracks);
-   start(key,detail.querySelector('h1').textContent,tracks,btn.dataset.number,detail.querySelector('img').src);
+   start(key,detail.querySelector('h1').textContent,tracks,btn.dataset.number,detail.querySelector('img').currentSrc||detail.querySelector('img').src);
  });
  $('#toggle').onclick=flip;
  $('#previous').onclick=()=>select(index-1);

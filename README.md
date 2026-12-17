@@ -12,9 +12,11 @@ A listener deciding between several books can read a short description, sample a
 
 The compact player keeps the current chapter running while a listener searches, follows a narrator or author, reads a post or opens another book. Previous, next, seek, volume and speed controls share one audio element. Back and Forward keep the same listening session. Progress is stored locally, and resuming requires a user action.
 
+[Optional WebP cover generation](INSTALLATION.md#webp-book-covers) gives phones and desktops a choice of image sizes. The catalog keeps the original thumbnail as a fallback.
+
 The installable web app adds shortcuts, a device-local shelf and optional offline chapters. Day and night modes follow the device until the listener chooses a theme. No mandatory account, analytics, tracking or advertising is added.
 
-In a local five-book test we saw one full document navigation and five playlist requests. The single-book comparison also found a higher load time in the preview. [Read the measurements and limitations](PERFORMANCE.md).
+In a local five-book test we saw one full document navigation and five playlist requests. The local book test used seven requests for the redesign and eight for the original layout. [Read the measurements and limitations](PERFORMANCE.md).
 
 **[How to listen, save chapters and edit a volunteer bio](VOLUNTEERS.md)** · [Installation](INSTALLATION.md) · [Testing](TESTING.md) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 

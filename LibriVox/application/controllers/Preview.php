@@ -96,7 +96,7 @@ class Preview extends CI_Controller
             $genre = "SELECT GROUP_CONCAT(DISTINCT g.name SEPARATOR ', ') FROM project_genres pg
                       JOIN genres g ON g.id=pg.genre_id WHERE pg.project_id=p.id";
             $sql = "SELECT p.id, p.title, p.title_prefix, p.date_catalog, p.project_type, p.totaltime, p.num_sections,
-                    p.coverart_thumbnail, p.url_iarchive, l.language, ($author) AS authors, ($genre) AS genres
+                    p.coverart_jpg, p.coverart_thumbnail, p.url_iarchive, l.language, ($author) AS authors, ($genre) AS genres
                     FROM projects p LEFT JOIN languages l ON l.id=p.language_id WHERE p.status='complete'";
             if ($id && isset($_GET['playlist']) && !isset($_GET['suggest'])) {
                 // Only return audio for completed projects. Preserve the empty playlist and 404 cases.
@@ -106,7 +106,7 @@ class Preview extends CI_Controller
                 if (!$tracks) http_response_code(404);
                 elseif ($tracks[0]['id']===null) $tracks=[];
             } elseif ($id) {
-                $books = $query(str_replace('SELECT p.id,', "SELECT p.coverart_jpg,p.description,p.zip_url,p.zip_size,p.url_text_source,p.url_project,
+                $books = $query(str_replace('SELECT p.id,', "SELECT p.description,p.zip_url,p.zip_size,p.url_text_source,p.url_project,
                     p.person_bc_id,p.person_mc_id,p.person_pl_id,
                     (SELECT display_name FROM users WHERE id=p.person_bc_id) AS bc,
                     (SELECT display_name FROM users WHERE id=p.person_mc_id) AS mc,

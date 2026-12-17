@@ -27,3 +27,16 @@ node tools/build-assets.cjs
 ```
 
 Deploy the generated files together. For a new asset release increment the asset version in the preview template, shelf.html and lv-worker.js and change the worker cache name. Keep the hash of the early color-mode script synchronized with the policies in index.php and shelf.html if you change that script.
+
+## WebP book covers
+
+This step is optional. The site uses existing covers until you generate local WebP copies. Uploading the files alone does not start the job.
+
+1. Use PHP 8.3 CLI with mysqli, cURL, GD with WebP support, a working CA certificate store and the same read-only catalog configuration as the web app. Give the task user write access to public_html/studio/covers under the installation. Serve that directory as static files, with image/webp for .webp files. Disable directory listing and script execution there. Keep tools inaccessible from the web.
+2. From the LibriVox installation directory, run `php tools/build-covers.php 1` to test one book. Check the job output and inspect the corresponding cover in the browser network panel. A generated folder contains sizes.json and one or more WebP files. Run `php tests/covers.php` from the repository root for an offline conversion test.
+3. Schedule `php tools/build-covers.php 10` every 10 minutes. On Plesk choose Scheduled Tasks, then Run a PHP script. Select the installed LibriVox/tools/build-covers.php and pass 10 as the argument. Use Run Now first. The CLI needs its own environment variables if the web server supplies database settings through PHP-FPM. Do not put credentials in command arguments.
+4. Completed books are processed newest first. Jobs skip generated sets, avoid overlapping runs and wait a day before retrying failed downloads. Use `php tools/build-covers.php 10 --retry` after resolving an error. A new source URL creates a new set. For a replacement under the same URL, remove only that book's generated directory and rerun. Monitor disk usage. The default 2048 MiB soft limit can be changed with LV_COVER_CACHE_MB. The job stops adding books at the limit and does not evict previous sets.
+
+The converter fetches public Archive artwork outside visitor requests. It tries the original and then the thumbnail. Inputs are limited to 4 MiB and 8 megapixels. A book may have fewer than four variants because small covers are never enlarged. Search suggestions, listings and details select a suitable size from 96, 160, 320 and 600 pixels or the source width. The player uses the displayed cover. Social sharing keeps the original URL. Local SVGs and placeholder artwork need no conversion.
+
+Set LV_WEBP=0 on the web app to stop serving the generated sources. Stop the task separately to pause conversion. The original database and artwork remain untouched.
